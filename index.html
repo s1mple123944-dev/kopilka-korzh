@@ -1,0 +1,584 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<title>Копилка: Стамбул 2027</title>
+<script src="https://telegram.org/js/telegram-web-app.js"></script>
+<style>
+  :root {
+    --bg: var(--tg-theme-bg-color, #ffffff);
+    --bg2: var(--tg-theme-secondary-bg-color, #f2f2f7);
+    --text: var(--tg-theme-text-color, #111111);
+    --hint: var(--tg-theme-hint-color, #8e8e93);
+    --accent: var(--tg-theme-button-color, #2f80ed);
+    --accent-text: var(--tg-theme-button-text-color, #ffffff);
+    --link: var(--tg-theme-link-color, #2f80ed);
+    --danger: var(--tg-theme-destructive-text-color, #e53935);
+    --good: #2eaa5c;
+    --radius: 14px;
+  }
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  body {
+    margin: 0; padding: 0 0 88px;
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    background: var(--bg2); color: var(--text); font-size: 15px;
+  }
+  header { padding: 18px 16px 8px; }
+  header h1 { margin: 0; font-size: 20px; }
+  header p { margin: 4px 0 0; color: var(--hint); font-size: 13px; }
+  .card { background: var(--bg); border-radius: var(--radius); margin: 10px 12px; padding: 14px 16px; }
+  .card h2 { margin: 0 0 10px; font-size: 16px; }
+  .muted { color: var(--hint); font-size: 13px; }
+  .big { font-size: 30px; font-weight: 700; }
+  .row { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
+  .grid3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; text-align: center; }
+  .grid3 .v { font-size: 20px; font-weight: 700; }
+  .bar { height: 12px; background: var(--bg2); border-radius: 8px; overflow: hidden; margin: 10px 0 6px; }
+  .bar > div { height: 100%; background: var(--accent); border-radius: 8px; transition: width .4s; }
+  .hero { text-align: center; }
+  .hero .ring { position: relative; width: 170px; height: 170px; margin: 4px auto 8px; }
+  .hero .ring svg { transform: rotate(-90deg); }
+  .hero .ring .center { position: absolute; inset: 0; display: flex; flex-direction: column; justify-content: center; align-items: center; }
+  .pill { display: inline-block; padding: 4px 10px; border-radius: 20px; background: var(--bg2); font-size: 13px; }
+  .pill.good { color: var(--good); }
+  .pill.bad { color: var(--danger); }
+  input, select {
+    width: 100%; padding: 12px; border-radius: 10px; border: 1px solid transparent;
+    background: var(--bg2); color: var(--text); font-size: 16px; outline: none;
+  }
+  input:focus { border-color: var(--accent); }
+  button {
+    border: 0; border-radius: 10px; padding: 12px 14px; font-size: 15px; font-weight: 600;
+    background: var(--accent); color: var(--accent-text); cursor: pointer;
+  }
+  button.ghost { background: var(--bg2); color: var(--text); }
+  button.small { padding: 6px 10px; font-size: 13px; }
+  .quick { display: flex; gap: 6px; flex-wrap: wrap; margin: 8px 0; }
+  .quick button { flex: 1; min-width: 60px; }
+  .form { display: grid; grid-template-columns: 1fr auto; gap: 8px; margin-top: 8px; }
+  table { width: 100%; border-collapse: collapse; font-size: 14px; }
+  th { text-align: left; color: var(--hint); font-weight: 500; font-size: 12px; padding: 6px 4px; }
+  td { padding: 8px 4px; border-top: 1px solid var(--bg2); }
+  td.num, th.num { text-align: right; white-space: nowrap; }
+  .now td { font-weight: 700; }
+  .task { display: flex; gap: 10px; align-items: flex-start; padding: 8px 0; border-top: 1px solid var(--bg2); }
+  .task:first-of-type { border-top: 0; }
+  .task input { width: 20px; height: 20px; margin: 1px 0 0; accent-color: var(--accent); flex: none; }
+  .task.done span { color: var(--hint); text-decoration: line-through; }
+  .month-title { font-weight: 600; margin: 12px 0 2px; font-size: 14px; }
+  .month-title:first-child { margin-top: 0; }
+  .item { display: grid; grid-template-columns: 1fr 96px 32px; gap: 6px; align-items: center; margin-bottom: 6px; }
+  .item input { padding: 9px 10px; font-size: 15px; }
+  .item input.amt { text-align: right; }
+  .x { background: none; color: var(--danger); padding: 4px; font-size: 18px; }
+  .hist { display: flex; justify-content: space-between; align-items: center; padding: 9px 0; border-top: 1px solid var(--bg2); }
+  .hist:first-child { border-top: 0; }
+  nav {
+    position: fixed; left: 0; right: 0; bottom: 0; display: grid; grid-template-columns: repeat(4, 1fr);
+    background: var(--bg); border-top: 1px solid var(--bg2); padding: 6px 4px calc(6px + env(safe-area-inset-bottom));
+  }
+  nav button { background: none; color: var(--hint); font-size: 11px; font-weight: 500; padding: 6px 2px; display: flex; flex-direction: column; align-items: center; gap: 2px; }
+  nav button .i { font-size: 20px; }
+  nav button.on { color: var(--accent); }
+  .tab { display: none; }
+  .tab.on { display: block; }
+  .chart text { fill: var(--hint); font-size: 11px; }
+  .legend { display: flex; gap: 14px; font-size: 12px; color: var(--hint); margin-top: 6px; flex-wrap: wrap; }
+  .legend i { display: inline-block; width: 10px; height: 10px; border-radius: 3px; margin-right: 5px; vertical-align: -1px; }
+  .toast { position: fixed; left: 50%; bottom: 90px; transform: translateX(-50%); background: rgba(0,0,0,.8); color: #fff; padding: 10px 16px; border-radius: 20px; font-size: 14px; opacity: 0; transition: opacity .3s; pointer-events: none; }
+  .toast.on { opacity: 1; }
+</style>
+</head>
+<body>
+
+<header>
+  <h1>🎤 Макс Корж · Стамбул</h1>
+  <p id="sub">3 июля 2027 · копилка на поездку</p>
+</header>
+
+<!-- ГЛАВНАЯ -->
+<section class="tab on" id="tab-home">
+  <div class="card hero">
+    <div class="ring">
+      <svg width="170" height="170" viewBox="0 0 170 170">
+        <circle cx="85" cy="85" r="74" fill="none" stroke="var(--bg2)" stroke-width="14"/>
+        <circle id="ringFg" cx="85" cy="85" r="74" fill="none" stroke="var(--accent)" stroke-width="14" stroke-linecap="round" stroke-dasharray="465" stroke-dashoffset="465" style="transition: stroke-dashoffset .6s"/>
+      </svg>
+      <div class="center">
+        <div class="big" id="pct">0%</div>
+        <div class="muted" id="savedOfGoal">0 из 0 зл</div>
+      </div>
+    </div>
+    <span class="pill" id="statusPill">—</span>
+  </div>
+
+  <div class="card">
+    <div class="grid3">
+      <div><div class="v" id="daysLeft">—</div><div class="muted">дней до концерта</div></div>
+      <div><div class="v" id="leftToSave">—</div><div class="muted">осталось собрать</div></div>
+      <div><div class="v" id="perMonth">—</div><div class="muted">в месяц, чтобы успеть</div></div>
+    </div>
+  </div>
+
+  <div class="card">
+    <h2>💰 Отложил</h2>
+    <div class="quick">
+      <button class="ghost" data-q="100">+100</button>
+      <button class="ghost" data-q="200">+200</button>
+      <button class="ghost" data-q="331">+331</button>
+      <button class="ghost" data-q="500">+500</button>
+    </div>
+    <div class="form">
+      <input id="amount" type="number" inputmode="decimal" placeholder="Сумма, зл">
+      <button id="addBtn">Добавить</button>
+    </div>
+    <input id="note" type="text" placeholder="Комментарий (необязательно)" style="margin-top:8px">
+    <p class="muted" style="margin:8px 0 0">Сняли из копилки? Введи сумму с минусом, например −200.</p>
+  </div>
+
+  <div class="card">
+    <div class="row"><h2 style="margin:0">📅 Этот месяц</h2><span class="muted" id="thisMonthName"></span></div>
+    <div class="bar"><div id="monthBar" style="width:0%"></div></div>
+    <div class="row muted"><span id="monthDone">0 зл</span><span id="monthPlan">из 0 зл</span></div>
+    <div id="monthTasks" style="margin-top:10px"></div>
+  </div>
+</section>
+
+<!-- ПЛАН -->
+<section class="tab" id="tab-plan">
+  <div class="card">
+    <h2>📈 План и факт</h2>
+    <div id="chart"></div>
+    <div class="legend">
+      <span><i style="background:var(--hint)"></i>По плану</span>
+      <span><i style="background:var(--accent)"></i>По факту</span>
+      <span><i style="background:var(--good)"></i>Цель</span>
+    </div>
+  </div>
+  <div class="card">
+    <h2>🗓 По месяцам</h2>
+    <table>
+      <thead><tr><th>Месяц</th><th class="num">План</th><th class="num">Факт</th><th class="num">Итого</th></tr></thead>
+      <tbody id="planBody"></tbody>
+    </table>
+    <p class="muted" style="margin:10px 0 0" id="planNote"></p>
+  </div>
+  <div class="card">
+    <h2>✅ Что сделать</h2>
+    <div id="allTasks"></div>
+  </div>
+</section>
+
+<!-- БЮДЖЕТ -->
+<section class="tab" id="tab-budget">
+  <div class="card">
+    <h2>🧾 Расходы на поездку</h2>
+    <div id="items"></div>
+    <button class="ghost small" id="addItem" style="margin-top:4px">+ Добавить статью</button>
+    <div class="row" style="margin-top:14px">
+      <span>Запас, %</span>
+      <input id="buffer" type="number" inputmode="numeric" style="width:90px;text-align:right">
+    </div>
+    <div class="row" style="margin-top:12px"><span class="muted">Сумма статей</span><span id="sumItems"></span></div>
+    <div class="row"><span class="muted">Запас</span><span id="sumBuffer"></span></div>
+    <div class="row" style="margin-top:6px"><b>Цель</b><b id="goalTotal"></b></div>
+  </div>
+  <div class="card">
+    <p class="muted" style="margin:0">Цены проверены в декабре 2026: перелёт — средняя цена Варшава–Стамбул в июле (Kayak), жильё $290 по курсу ~3,7 зл, еда и транспорт — по ценам Стамбула. Когда купишь билеты, впиши точную сумму, и план пересчитается.</p>
+  </div>
+  <div class="card">
+    <button class="ghost" id="resetBtn" style="width:100%;color:var(--danger)">Сбросить все данные</button>
+  </div>
+</section>
+
+<!-- ИСТОРИЯ -->
+<section class="tab" id="tab-history">
+  <div class="card">
+    <h2>📜 История</h2>
+    <div id="history"></div>
+  </div>
+</section>
+
+<nav>
+  <button class="on" data-tab="home"><span class="i">🏠</span>Главная</button>
+  <button data-tab="plan"><span class="i">📈</span>План</button>
+  <button data-tab="budget"><span class="i">🧾</span>Бюджет</button>
+  <button data-tab="history"><span class="i">📜</span>История</button>
+</nav>
+
+<div class="toast" id="toast"></div>
+
+<script>
+(() => {
+  const tg = window.Telegram && window.Telegram.WebApp;
+  const hasCloud = !!(tg && tg.CloudStorage && tg.isVersionAtLeast && tg.isVersionAtLeast('6.9') && tg.initData);
+  if (tg) { try { tg.ready(); tg.expand(); } catch (e) {} }
+
+  // ---------- Константы ----------
+  const CONCERT = new Date(2027, 6, 3);              // 3 июля 2027
+  const MONTHS = [                                     // месяцы накопления
+    { key: '2027-01', name: 'Январь' },
+    { key: '2027-02', name: 'Февраль' },
+    { key: '2027-03', name: 'Март' },
+    { key: '2027-04', name: 'Апрель' },
+    { key: '2027-05', name: 'Май' },
+    { key: '2027-06', name: 'Июнь' },
+  ];
+  const TASKS = [
+    { id: 't1', m: '2027-01', text: 'Открыть копилку в банке и настроить автоперевод в день зарплаты' },
+    { id: 't2', m: '2027-02', text: 'Купить билеты Варшава–Стамбул (~1 400 зл)' },
+    { id: 't3', m: '2027-02', text: 'Вписать точную цену билетов во вкладке «Бюджет»' },
+    { id: 't4', m: '2027-03', text: 'Начать понемногу покупать доллары на жильё' },
+    { id: 't5', m: '2027-04', text: 'Купить туристическую страховку' },
+    { id: 't6', m: '2027-05', text: 'Докупить доллары до $290' },
+    { id: 't7', m: '2027-05', text: 'Уточнить, когда платить за жильё: заранее или при заселении' },
+    { id: 't8', m: '2027-06', text: 'Оплатить жильё' },
+    { id: 't9', m: '2027-06', text: 'Купить eSIM / SIM-карту для Турции' },
+    { id: 't10', m: '2027-06', text: 'Снять наличные лиры или евро на первые дни' },
+    { id: 't11', m: '2027-06', text: 'Проверить паспорт, билеты на концерт и бронь' },
+  ];
+  const DEFAULT_ITEMS = [
+    { name: 'Перелёт Варшава–Стамбул', amount: 1400 },
+    { name: 'Жильё, 4 ночи ($290)', amount: 1100 },
+    { name: 'Еда, 5 дней', amount: 850 },
+    { name: 'Транспорт в Стамбуле', amount: 180 },
+    { name: 'Достопримечательности', amount: 400 },
+    { name: 'Страховка и SIM', amount: 100 },
+    { name: 'Мерч и сувениры', amount: 250 },
+  ];
+
+  // ---------- Хранилище ----------
+  let state = { items: DEFAULT_ITEMS.map(x => ({ ...x })), buffer: 10, deposits: [], tasks: {} };
+
+  const store = {
+    get(keys) {
+      return new Promise(resolve => {
+        if (hasCloud) {
+          tg.CloudStorage.getItems(keys, (err, res) => resolve(err ? {} : (res || {})));
+        } else {
+          const out = {};
+          keys.forEach(k => { try { const v = localStorage.getItem('kp_' + k); if (v !== null) out[k] = v; } catch (e) {} });
+          resolve(out);
+        }
+      });
+    },
+    set(key, value) {
+      return new Promise(resolve => {
+        if (hasCloud) tg.CloudStorage.setItem(key, value, () => resolve());
+        else { try { localStorage.setItem('kp_' + key, value); } catch (e) {} resolve(); }
+      });
+    },
+  };
+
+  // депозиты храним компактно: [[ts, amount, note], ...], частями по ~3500 символов
+  async function saveDeposits() {
+    const packed = state.deposits.map(d => [d.ts, d.amount, d.note || '']);
+    const chunks = [];
+    let cur = [];
+    for (const p of packed) {
+      cur.push(p);
+      if (JSON.stringify(cur).length > 3500) { cur.pop(); chunks.push(cur); cur = [p]; }
+    }
+    chunks.push(cur);
+    await store.set('dep_n', String(chunks.length));
+    for (let i = 0; i < chunks.length; i++) await store.set('dep_' + i, JSON.stringify(chunks[i]));
+  }
+  const saveItems = () => store.set('items', JSON.stringify(state.items));
+  const saveBuffer = () => store.set('buffer', String(state.buffer));
+  const saveTasks = () => store.set('tasks', JSON.stringify(state.tasks));
+
+  async function load() {
+    const base = await store.get(['items', 'buffer', 'tasks', 'dep_n']);
+    try { if (base.items) state.items = JSON.parse(base.items); } catch (e) {}
+    if (base.buffer !== undefined && base.buffer !== '') state.buffer = Number(base.buffer) || 0;
+    try { if (base.tasks) state.tasks = JSON.parse(base.tasks); } catch (e) {}
+    const n = Number(base.dep_n) || 0;
+    if (n > 0) {
+      const keys = Array.from({ length: n }, (_, i) => 'dep_' + i);
+      const parts = await store.get(keys);
+      const all = [];
+      keys.forEach(k => { try { (JSON.parse(parts[k] || '[]')).forEach(p => all.push({ ts: p[0], amount: p[1], note: p[2] })); } catch (e) {} });
+      state.deposits = all;
+    }
+  }
+
+  // ---------- Расчёты ----------
+  const fmt = n => Math.round(n).toLocaleString('ru-RU');
+  const zl = n => fmt(n) + ' зл';
+  const monthKey = d => d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0');
+
+  function bucketOf(ts) {               // в какой месяц плана попадает взнос
+    const k = monthKey(new Date(ts));
+    if (k < MONTHS[0].key) return MONTHS[0].key;
+    if (k > MONTHS[MONTHS.length - 1].key) return MONTHS[MONTHS.length - 1].key;
+    return k;
+  }
+
+  function calc() {
+    const sumItems = state.items.reduce((a, x) => a + (Number(x.amount) || 0), 0);
+    const bufferAmt = Math.round(sumItems * (Number(state.buffer) || 0) / 100 / 10) * 10;
+    const goal = sumItems + bufferAmt;
+    const saved = state.deposits.reduce((a, d) => a + d.amount, 0);
+    const planPer = Math.ceil(goal / MONTHS.length / 10) * 10;
+
+    const now = new Date();
+    const nowKey = monthKey(now);
+    const curKey = nowKey < MONTHS[0].key ? MONTHS[0].key : nowKey;
+    const curIdx = MONTHS.findIndex(m => m.key === curKey);
+    const monthsLeft = curIdx === -1 ? 0 : MONTHS.length - curIdx;
+
+    const byMonth = {};
+    MONTHS.forEach(m => byMonth[m.key] = 0);
+    state.deposits.forEach(d => { byMonth[bucketOf(d.ts)] += d.amount; });
+
+    // сколько нужно в месяц с учётом уже отложенного (до текущего месяца)
+    const savedBefore = MONTHS.slice(0, Math.max(0, curIdx)).reduce((a, m) => a + byMonth[m.key], 0);
+    const needFromNow = Math.max(0, goal - savedBefore);
+    const adaptivePer = monthsLeft > 0 ? Math.ceil(needFromNow / monthsLeft / 10) * 10 : Math.max(0, goal - saved);
+
+    // ожидаемая сумма к концу текущего месяца по плану
+    const expected = curIdx === -1 ? goal : planPer * (curIdx + 1);
+    const days = Math.max(0, Math.ceil((CONCERT - new Date(now.getFullYear(), now.getMonth(), now.getDate())) / 86400000));
+
+    return { sumItems, bufferAmt, goal, saved, planPer, curKey, curIdx, monthsLeft, byMonth, adaptivePer, expected, days };
+  }
+
+  // ---------- Рендер ----------
+  const $ = id => document.getElementById(id);
+
+  function render() {
+    const c = calc();
+    const pct = c.goal > 0 ? Math.min(100, Math.max(0, c.saved / c.goal * 100)) : 0;
+
+    // главная
+    $('pct').textContent = Math.floor(pct) + '%';
+    $('savedOfGoal').textContent = fmt(c.saved) + ' из ' + zl(c.goal);
+    $('ringFg').setAttribute('stroke-dashoffset', String(465 - 465 * pct / 100));
+    $('daysLeft').textContent = c.days;
+    $('leftToSave').textContent = fmt(Math.max(0, c.goal - c.saved));
+    $('perMonth').textContent = c.monthsLeft > 0 ? fmt(c.adaptivePer) : '—';
+
+    const pill = $('statusPill');
+    if (c.saved >= c.goal && c.goal > 0) { pill.className = 'pill good'; pill.textContent = '🎉 Цель собрана!'; }
+    else if (new Date() < new Date(2027, 0, 1)) { pill.className = 'pill'; pill.textContent = 'Старт копилки — январь 2027'; }
+    else {
+      const diff = c.saved - c.expected;
+      if (diff >= 0) { pill.className = 'pill good'; pill.textContent = '✅ Идёшь по плану' + (diff > 0 ? ' (+' + zl(diff) + ')' : ''); }
+      else { pill.className = 'pill bad'; pill.textContent = '⚠️ Отстаёшь на ' + zl(-diff); }
+    }
+
+    const m = MONTHS.find(x => x.key === c.curKey);
+    $('thisMonthName').textContent = m ? m.name + ' 2027' : '';
+    const done = c.byMonth[c.curKey] || 0;
+    const target = c.adaptivePer;
+    $('monthDone').textContent = 'Отложено ' + zl(done);
+    $('monthPlan').textContent = 'цель ' + zl(target);
+    $('monthBar').style.width = (target > 0 ? Math.min(100, done / target * 100) : 0) + '%';
+    $('monthTasks').innerHTML = '';
+    TASKS.filter(t => t.m === c.curKey).forEach(t => $('monthTasks').appendChild(taskEl(t)));
+
+    // план
+    const body = $('planBody');
+    body.innerHTML = '';
+    let cum = 0;
+    MONTHS.forEach((mm, i) => {
+      cum += c.byMonth[mm.key];
+      const tr = document.createElement('tr');
+      if (mm.key === c.curKey) tr.className = 'now';
+      const isPast = i <= c.curIdx || c.byMonth[mm.key] !== 0;
+      tr.innerHTML = '<td>' + mm.name + '</td><td class="num">' + fmt(c.planPer) + '</td><td class="num">' +
+        (isPast ? fmt(c.byMonth[mm.key]) : '—') + '</td><td class="num">' + (isPast ? fmt(cum) : '—') + '</td>';
+      body.appendChild(tr);
+    });
+    $('planNote').textContent = 'Ровный план: ' + zl(c.planPer) + ' в месяц × ' + MONTHS.length + ' = ' + zl(c.planPer * MONTHS.length) +
+      '. Взносы до января засчитываются в январь.';
+    drawChart(c);
+
+    const all = $('allTasks');
+    all.innerHTML = '';
+    MONTHS.forEach(mm => {
+      const list = TASKS.filter(t => t.m === mm.key);
+      if (!list.length) return;
+      const h = document.createElement('div');
+      h.className = 'month-title';
+      h.textContent = mm.name;
+      all.appendChild(h);
+      list.forEach(t => all.appendChild(taskEl(t)));
+    });
+    const fin = document.createElement('div');
+    fin.className = 'month-title';
+    fin.textContent = '3 июля — концерт 🎤🔥';
+    all.appendChild(fin);
+
+    // бюджет
+    renderItems(c);
+
+    // история
+    const hist = $('history');
+    hist.innerHTML = '';
+    if (!state.deposits.length) hist.innerHTML = '<p class="muted" style="margin:0">Пока пусто. Добавь первый взнос на главной.</p>';
+    [...state.deposits].sort((a, b) => b.ts - a.ts).forEach(d => {
+      const row = document.createElement('div');
+      row.className = 'hist';
+      const date = new Date(d.ts).toLocaleDateString('ru-RU', { day: 'numeric', month: 'short', year: 'numeric' });
+      row.innerHTML = '<div><div style="font-weight:600;color:' + (d.amount < 0 ? 'var(--danger)' : 'var(--good)') + '">' +
+        (d.amount > 0 ? '+' : '') + zl(d.amount) + '</div><div class="muted"></div></div>';
+      row.querySelector('.muted').textContent = date + (d.note ? ' · ' + d.note : '');
+      const del = document.createElement('button');
+      del.className = 'x';
+      del.textContent = '✕';
+      del.onclick = () => confirmAsk('Удалить этот взнос?', ok => {
+        if (!ok) return;
+        state.deposits = state.deposits.filter(x => x.ts !== d.ts);
+        saveDeposits(); render();
+      });
+      row.appendChild(del);
+      hist.appendChild(row);
+    });
+  }
+
+  function taskEl(t) {
+    const wrap = document.createElement('label');
+    wrap.className = 'task' + (state.tasks[t.id] ? ' done' : '');
+    const cb = document.createElement('input');
+    cb.type = 'checkbox';
+    cb.checked = !!state.tasks[t.id];
+    cb.onchange = () => {
+      state.tasks[t.id] = cb.checked;
+      haptic('light');
+      saveTasks(); render();
+    };
+    const sp = document.createElement('span');
+    sp.textContent = t.text;
+    wrap.appendChild(cb); wrap.appendChild(sp);
+    return wrap;
+  }
+
+  function renderItems(c) {
+    const box = $('items');
+    if (document.activeElement && box.contains(document.activeElement)) { updateTotals(c); return; }
+    box.innerHTML = '';
+    state.items.forEach((it, i) => {
+      const row = document.createElement('div');
+      row.className = 'item';
+      const name = document.createElement('input');
+      name.value = it.name;
+      name.oninput = () => { state.items[i].name = name.value; };
+      name.onchange = saveItems;
+      const amt = document.createElement('input');
+      amt.className = 'amt'; amt.type = 'number'; amt.inputMode = 'decimal';
+      amt.value = it.amount;
+      amt.oninput = () => { state.items[i].amount = Number(amt.value) || 0; updateTotals(calc()); };
+      amt.onchange = () => { saveItems(); render(); };
+      const x = document.createElement('button');
+      x.className = 'x'; x.textContent = '✕';
+      x.onclick = () => confirmAsk('Удалить «' + it.name + '»?', ok => {
+        if (!ok) return;
+        state.items.splice(i, 1); saveItems(); render();
+      });
+      row.appendChild(name); row.appendChild(amt); row.appendChild(x);
+      box.appendChild(row);
+    });
+    if (document.activeElement !== $('buffer')) $('buffer').value = state.buffer;
+    updateTotals(c);
+  }
+
+  function updateTotals(c) {
+    $('sumItems').textContent = zl(c.sumItems);
+    $('sumBuffer').textContent = zl(c.bufferAmt);
+    $('goalTotal').textContent = zl(c.goal);
+  }
+
+  function drawChart(c) {
+    const W = 340, H = 200, L = 44, R = 10, T = 14, B = 26;
+    const w = W - L - R, h = H - T - B;
+    let cum = 0;
+    const fact = MONTHS.map((m, i) => { cum += c.byMonth[m.key]; return i <= c.curIdx || c.byMonth[m.key] !== 0 ? cum : null; });
+    const plan = MONTHS.map((_, i) => c.planPer * (i + 1));
+    const max = Math.max(c.goal, ...plan, ...fact.filter(v => v !== null), 1);
+    const step = max > 4000 ? 2000 : max > 2000 ? 1000 : 500;
+    const peak = Math.ceil(max / step) * step;
+    const x = i => L + (i + 0.5) * w / MONTHS.length;
+    const y = v => T + h - h * v / peak;
+    let s = '<svg class="chart" viewBox="0 0 ' + W + ' ' + H + '" width="100%">';
+    for (let v = 0; v <= peak; v += step) {
+      s += '<line x1="' + L + '" x2="' + (W - R) + '" y1="' + y(v) + '" y2="' + y(v) + '" stroke="var(--bg2)"/>';
+      s += '<text x="' + (L - 6) + '" y="' + (y(v) + 4) + '" text-anchor="end">' + fmt(v) + '</text>';
+    }
+    s += '<line x1="' + L + '" x2="' + (W - R) + '" y1="' + y(c.goal) + '" y2="' + y(c.goal) + '" stroke="var(--good)" stroke-width="1.5"/>';
+    const path = (arr, color, wdt) => {
+      const pts = arr.map((v, i) => v === null ? null : [x(i), y(v)]).filter(Boolean);
+      if (!pts.length) return '';
+      let p = '<polyline fill="none" stroke="' + color + '" stroke-width="' + wdt + '" stroke-linejoin="round" points="' + pts.map(q => q.join(',')).join(' ') + '"/>';
+      pts.forEach(q => p += '<circle cx="' + q[0] + '" cy="' + q[1] + '" r="3.5" fill="' + color + '"/>');
+      return p;
+    };
+    s += path(plan, 'var(--hint)', 2);
+    s += path(fact, 'var(--accent)', 3);
+    MONTHS.forEach((m, i) => s += '<text x="' + x(i) + '" y="' + (H - 8) + '" text-anchor="middle">' + m.name.slice(0, 3) + '</text>');
+    s += '</svg>';
+    $('chart').innerHTML = s;
+  }
+
+  // ---------- Действия ----------
+  function haptic(kind) {
+    try {
+      if (!tg || !tg.HapticFeedback) return;
+      if (kind === 'success') tg.HapticFeedback.notificationOccurred('success');
+      else tg.HapticFeedback.impactOccurred(kind);
+    } catch (e) {}
+  }
+
+  function toast(msg) {
+    const t = $('toast');
+    t.textContent = msg; t.classList.add('on');
+    clearTimeout(toast._t); toast._t = setTimeout(() => t.classList.remove('on'), 1800);
+  }
+
+  function confirmAsk(msg, cb) {
+    if (tg && tg.showConfirm && tg.isVersionAtLeast && tg.isVersionAtLeast('6.2')) tg.showConfirm(msg, cb);
+    else cb(window.confirm(msg));
+  }
+
+  function addDeposit(amount, note) {
+    amount = Math.round(Number(String(amount).replace(',', '.').replace('−', '-')) * 100) / 100;
+    if (!amount || !isFinite(amount)) { toast('Введи сумму'); return; }
+    let ts = Date.now();
+    while (state.deposits.some(d => d.ts === ts)) ts++;
+    state.deposits.push({ ts, amount, note: (note || '').slice(0, 60) });
+    saveDeposits();
+    haptic('success');
+    const c = calc();
+    toast(amount > 0 ? '+' + zl(amount) + ' · уже ' + zl(c.saved) : zl(amount) + ' · осталось ' + zl(c.saved));
+    $('amount').value = ''; $('note').value = '';
+    render();
+  }
+
+  $('addBtn').onclick = () => addDeposit($('amount').value, $('note').value);
+  $('amount').addEventListener('keydown', e => { if (e.key === 'Enter') addDeposit($('amount').value, $('note').value); });
+  document.querySelectorAll('[data-q]').forEach(b => b.onclick = () => addDeposit(b.dataset.q, $('note').value));
+
+  $('addItem').onclick = () => { state.items.push({ name: 'Новая статья', amount: 0 }); saveItems(); render(); };
+  $('buffer').onchange = () => { state.buffer = Math.max(0, Number($('buffer').value) || 0); saveBuffer(); render(); };
+  $('resetBtn').onclick = () => confirmAsk('Удалить все взносы, отметки и вернуть бюджет по умолчанию?', async ok => {
+    if (!ok) return;
+    state = { items: DEFAULT_ITEMS.map(x => ({ ...x })), buffer: 10, deposits: [], tasks: {} };
+    await saveItems(); await saveBuffer(); await saveTasks(); await saveDeposits();
+    render(); toast('Данные сброшены');
+  });
+
+  document.querySelectorAll('nav button').forEach(b => b.onclick = () => {
+    document.querySelectorAll('nav button').forEach(x => x.classList.toggle('on', x === b));
+    document.querySelectorAll('.tab').forEach(t => t.classList.toggle('on', t.id === 'tab-' + b.dataset.tab));
+    haptic('light');
+    window.scrollTo(0, 0);
+  });
+
+  if (!hasCloud) $('sub').textContent = '3 июля 2027 · данные хранятся на этом устройстве';
+
+  load().then(render, render);
+})();
+</script>
+</body>
+</html>
