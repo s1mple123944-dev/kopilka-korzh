@@ -107,7 +107,7 @@
       </svg>
       <div class="center">
         <div class="big" id="pct">0%</div>
-        <div class="muted" id="savedOfGoal">0 из 0 зл</div>
+        <div class="muted" id="savedOfGoal">0 из 0 BYN</div>
       </div>
     </div>
     <span class="pill" id="statusPill">—</span>
@@ -124,23 +124,23 @@
   <div class="card">
     <h2>💰 Отложил</h2>
     <div class="quick">
+      <button class="ghost" data-q="50">+50</button>
       <button class="ghost" data-q="100">+100</button>
-      <button class="ghost" data-q="200">+200</button>
-      <button class="ghost" data-q="331">+331</button>
-      <button class="ghost" data-q="500">+500</button>
+      <button class="ghost" data-q="242">+242</button>
+      <button class="ghost" data-q="300">+300</button>
     </div>
     <div class="form">
-      <input id="amount" type="number" inputmode="decimal" placeholder="Сумма, зл">
+      <input id="amount" type="number" inputmode="decimal" placeholder="Сумма, BYN">
       <button id="addBtn">Добавить</button>
     </div>
     <input id="note" type="text" placeholder="Комментарий (необязательно)" style="margin-top:8px">
-    <p class="muted" style="margin:8px 0 0">Сняли из копилки? Введи сумму с минусом, например −200.</p>
+    <p class="muted" style="margin:8px 0 0">Сняли из копилки? Введи сумму с минусом, например −50.</p>
   </div>
 
   <div class="card">
     <div class="row"><h2 style="margin:0">📅 Этот месяц</h2><span class="muted" id="thisMonthName"></span></div>
     <div class="bar"><div id="monthBar" style="width:0%"></div></div>
-    <div class="row muted"><span id="monthDone">0 зл</span><span id="monthPlan">из 0 зл</span></div>
+    <div class="row muted"><span id="monthDone">0 BYN</span><span id="monthPlan">из 0 BYN</span></div>
     <div id="monthTasks" style="margin-top:10px"></div>
   </div>
 </section>
@@ -185,7 +185,7 @@
     <div class="row" style="margin-top:6px"><b>Цель</b><b id="goalTotal"></b></div>
   </div>
   <div class="card">
-    <p class="muted" style="margin:0">Цены проверены в декабре 2026: перелёт — средняя цена Варшава–Стамбул в июле (Kayak), жильё $290 по курсу ~3,7 зл, еда и транспорт — по ценам Стамбула. Когда купишь билеты, впиши точную сумму, и план пересчитается.</p>
+    <p class="muted" style="margin:0">Цены проверены в декабре 2026: перелёт — средняя цена Варшава–Стамбул в июле (Kayak), жильё $290, еда и транспорт — по ценам Стамбула. Все суммы в белорусских рублях по курсу НБРБ на 23.12.2026 (1 BYNотый ≈ 0,73 BYN). Когда купишь билеты, впиши точную сумму, и план пересчитается.</p>
   </div>
   <div class="card">
     <button class="ghost" id="resetBtn" style="width:100%;color:var(--danger)">Сбросить все данные</button>
@@ -227,7 +227,7 @@
   ];
   const TASKS = [
     { id: 't1', m: '2027-01', text: 'Открыть копилку в банке и настроить автоперевод в день зарплаты' },
-    { id: 't2', m: '2027-02', text: 'Купить билеты Варшава–Стамбул (~1 400 зл)' },
+    { id: 't2', m: '2027-02', text: 'Купить билеты Варшава–Стамбул (~1 020 BYN)' },
     { id: 't3', m: '2027-02', text: 'Вписать точную цену билетов во вкладке «Бюджет»' },
     { id: 't4', m: '2027-03', text: 'Начать понемногу покупать доллары на жильё' },
     { id: 't5', m: '2027-04', text: 'Купить туристическую страховку' },
@@ -239,13 +239,13 @@
     { id: 't11', m: '2027-06', text: 'Проверить паспорт, билеты на концерт и бронь' },
   ];
   const DEFAULT_ITEMS = [
-    { name: 'Перелёт Варшава–Стамбул', amount: 1400 },
-    { name: 'Жильё, 4 ночи ($290)', amount: 1100 },
-    { name: 'Еда, 5 дней', amount: 850 },
-    { name: 'Транспорт в Стамбуле', amount: 180 },
-    { name: 'Достопримечательности', amount: 400 },
-    { name: 'Страховка и SIM', amount: 100 },
-    { name: 'Мерч и сувениры', amount: 250 },
+    { name: 'Перелёт Варшава–Стамбул', amount: 1020 },
+    { name: 'Жильё, 4 ночи ($290)', amount: 800 },
+    { name: 'Еда, 5 дней', amount: 620 },
+    { name: 'Транспорт в Стамбуле', amount: 130 },
+    { name: 'Достопримечательности', amount: 290 },
+    { name: 'Страховка и SIM', amount: 70 },
+    { name: 'Мерч и сувениры', amount: 180 },
   ];
 
   // ---------- Хранилище ----------
@@ -255,18 +255,18 @@
     get(keys) {
       return new Promise(resolve => {
         if (hasCloud) {
-          tg.CloudStorage.getItems(keys, (err, res) => resolve(err ? {} : (res || {})));
+          tg.CloudStorage.getItems(keys.map(k => 'byn_' + k), (err, res) => { const o = {}; if (!err && res) keys.forEach(k => { if (res['byn_' + k] !== undefined) o[k] = res['byn_' + k]; }); resolve(o); });
         } else {
           const out = {};
-          keys.forEach(k => { try { const v = localStorage.getItem('kp_' + k); if (v !== null) out[k] = v; } catch (e) {} });
+          keys.forEach(k => { try { const v = localStorage.getItem('kpb_' + k); if (v !== null) out[k] = v; } catch (e) {} });
           resolve(out);
         }
       });
     },
     set(key, value) {
       return new Promise(resolve => {
-        if (hasCloud) tg.CloudStorage.setItem(key, value, () => resolve());
-        else { try { localStorage.setItem('kp_' + key, value); } catch (e) {} resolve(); }
+        if (hasCloud) tg.CloudStorage.setItem('byn_' + key, value, () => resolve());
+        else { try { localStorage.setItem('kpb_' + key, value); } catch (e) {} resolve(); }
       });
     },
   };
@@ -305,7 +305,7 @@
 
   // ---------- Расчёты ----------
   const fmt = n => Math.round(n).toLocaleString('ru-RU');
-  const zl = n => fmt(n) + ' зл';
+  const zl = n => fmt(n) + ' BYN';
   const monthKey = d => d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0');
 
   function bucketOf(ts) {               // в какой месяц плана попадает взнос
